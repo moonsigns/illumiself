@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useCatalogCart, CartDrawer } from "./sections/CatalogCart";
+import Catalog, { MaterialPhoto } from "./sections/Catalog";
 import Hero from "./sections/Hero";
 import Benefits from "./sections/Benefits";
 import Products from "./sections/Products";
@@ -12,8 +14,82 @@ import productsImg from "./img/product_pictures.png";
 
 import FeatherIcon from "feather-icons-react";
 import "./style.css";
+import "./theme.css";
+
+const THEME_KEY = "illumiself-theme";
+const readTheme = () => {
+  try { return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; }
+  catch { return "dark"; }
+};
+
+const isCatalogPath = (pathname) => /\/catalogo\/?$/.test(pathname);
+const getHomePath = (pathname) => {
+  const base = pathname.replace(/\/catalogo\/?$/, "/");
+  return base.endsWith("/") ? base : `${base}/`;
+};
 
 function App() {
+  const cartStore = useCatalogCart();
+  const [theme, setTheme] = useState(readTheme);
+  const [themeChanging, setThemeChanging] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { window.localStorage.setItem(THEME_KEY, theme); } catch { /* storage unavailable */ }
+  }, [theme]);
+
+  useEffect(() => {
+    if (!themeChanging) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      setTheme(previous => previous === "dark" ? "light" : "dark");
+      setThemeChanging(false);
+    }, reduced ? 0 : 420);
+    return () => window.clearTimeout(timer);
+  }, [themeChanging]);
+
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [catalogSelection, setCatalogSelection] = useState(null);
+  const isCatalog = isCatalogPath(pathname);
+  const homeHref = getHomePath(pathname);
+  const catalogHref = `${homeHref}catalogo`;
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = (event, href) => {
+    if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    if (event) event.preventDefault();
+    if (window.location.pathname !== href || window.location.hash || window.location.search) {
+      window.history.pushState(null, "", href);
+      setPathname(window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const openCategory = group => {
+    setCatalogSelection({ group });
+    setIsDrawerOpen(false);
+    navigate(null, catalogHref);
+  };
+
+  const goToSection = (id) => {
+    if (isCatalog) {
+      window.history.pushState(null, "", `${homeHref}#${id}`);
+      setPathname(homeHref);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  useEffect(() => {
+    if (!isCatalog && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [isCatalog]);
 
   const [modalType, setModalType] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -81,21 +157,12 @@ function App() {
           {/* LEFT SIDE (☰ + LOGO together) */}
           <div className="nav-left">
 
-            {/* MENU ICON */}
-            <div
-              className="menu-icon"
-              onClick={() => setIsDrawerOpen(true)}
-              style={{ cursor: "pointer", fontSize: "40px", color: "#ffd000" }}
-            >
-              ☰
-            </div>
-
             {/* LOGO */}
             <div
               className="logo"
               style={{ cursor: "pointer" }}
               onClick={() =>
-                document.getElementById("top").scrollIntoView({ behavior: "smooth" })
+                isCatalog ? navigate(null, homeHref) : document.getElementById("top").scrollIntoView({ behavior: "smooth" })
               }
             >
               <img src={logo} alt="Illumiself" className="nav-logo" />
@@ -104,37 +171,52 @@ function App() {
           </div>
 
           {/* RIGHT SIDE LINKS */}
+          <div className="nav-actions">
           <div className="nav-links">
 
             <a
-              onClick={() =>
-                document.getElementById("products").scrollIntoView({ behavior: "smooth" })
-              }
+              href={catalogHref}
+              onClick={(event) => navigate(event, catalogHref)}
+              aria-current={isCatalog ? "page" : undefined}
             >
-              Produtos
+              <FeatherIcon icon="grid" size={17}/> Catálogo
             </a>
 
             <a
               onClick={() =>
-                document.getElementById("testimonials").scrollIntoView({ behavior: "smooth" })
+                goToSection("testimonials")
               }
             >
-              Depoimentos
+              <FeatherIcon icon="message-circle" size={17}/> Depoimentos
             </a>
 
             <a
               onClick={() =>
-                document.getElementById("contact").scrollIntoView({ behavior: "smooth" })
+                goToSection("contact")
               }
             >
-              Contato
+              <FeatherIcon icon="phone" size={17}/> Contato
             </a>
 
+          </div>
+          <button type="button" className="theme-toggle category-menu-toggle" aria-label="Abrir categorias" aria-expanded={isDrawerOpen} onClick={() => setIsDrawerOpen(true)}><FeatherIcon icon="menu" size={22}/></button>
+          <button type="button" className="theme-toggle cart-header" aria-label="Abrir carrinho" title="Abrir carrinho" onClick={()=>cartStore.setOpen(true)}><FeatherIcon icon="shopping-cart"/>{cartStore.cart.items.length>0&&<span className="cart-count">{cartStore.cart.items.length}</span>}</button>
+          <button type="button" className={`theme-toggle${themeChanging ? " is-changing" : ""}`}
+            aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+            title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+            disabled={themeChanging} aria-busy={themeChanging}
+            onClick={() => setThemeChanging(true)}>
+            <FeatherIcon icon={theme === "dark" ? "sun" : "moon"} />
+          </button>
           </div>
 
         </div>
       </nav>
 
+      {isCatalog ? (
+        <Catalog store={cartStore} selection={catalogSelection} homeHref={homeHref} onHome={(event) => navigate(event, homeHref)} />
+      ) : (
+        <>
       <Hero />
 
       <section id="benefits" className="section">
@@ -142,7 +224,7 @@ function App() {
       </section>
 
       <section id="products" className="section section-alt">
-        <Products />
+        <Products onCategory={openCategory} />
       </section>
 
       <section id="testimonials" className="section">
@@ -157,18 +239,16 @@ function App() {
       <section id="portal" className="portal-section">
         <div className="portal-content">
           <h1 className="portal-title">Portal Illumiself</h1>
-          <p className="portal-subtitle">
-            Estamos finalizando essa área para oferecer uma experiência ainda melhor.
-          </p>
-          <p className="portal-description">
-            Em breve você poderá solicitar cotações diretamente pelo site.
-          </p>
+          <a className="portal-btn" href="https://moonsigns.github.io/illumiself-app">Acessar Illumiself Portal <FeatherIcon icon="external-link" size={18}/></a>
           <div className="portal-contact">
             <p>📧 illumiself@gmail.com</p>
             <p>📞 (51) 99860-3836</p>
           </div>
         </div>
       </section>
+
+        </>
+      )}
 
       {/* MODAL */}
       {modalType && (
@@ -183,6 +263,8 @@ function App() {
       {/* FOOTER */}
       <Footer openModal={setModalType} />
 
+      <CartDrawer store={cartStore} Photo={MaterialPhoto}/>
+
       {/* SCROLL TOP */}
       <div
         className="scroll-top"
@@ -194,6 +276,7 @@ function App() {
       {/* ✅ DRAWER (LEFT MENU) */}
       <Drawer
         isOpen={isDrawerOpen}
+        onCategory={openCategory}
         onClose={() => setIsDrawerOpen(false)}
       />
 

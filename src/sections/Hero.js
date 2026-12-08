@@ -31,9 +31,8 @@ export default function Hero() {
             
 
             <div className="hero-portal">
-                <a href="#portal" className="portal-btn">
+                <a href="https://moonsigns.github.io/illumiself-app" className="portal-btn">
                     Illumiself Portal
-                    <p style={{ fontSize: "12px" }}>Em construção</p>
                 </a>
             </div>
 
