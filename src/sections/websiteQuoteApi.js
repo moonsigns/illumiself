@@ -4,7 +4,7 @@ export function validateCustomer(customer){
  const length=field=>String(customer[field]||'').trim().length;
  const digits=String(customer.whatsapp||'').replace(/\D/g,'');
  const email=String(customer.email||'').trim();
- return {title:length('title')>=6,name:length('name')>=3,company:!length('company')||length('company')>=3,whatsapp:[9,11].includes(digits.length),email:!email||/^[^\s@]+@[^\s@]+\.com(?:\.[a-z]{2})?$/i.test(email)};
+ return {title:length('title')>=6,name:length('name')>=3,company:!length('company')||length('company')>=3,whatsapp:/^[1-9][0-9]9[0-9]{8}$/.test(digits.length===9?'51'+digits:digits),email:!email||/^[^\s@]+@[^\s@]+\.com(?:\.[a-z]{2})?$/i.test(email)};
 }
 export function makeRequest(customer,cart){
  const name=(customer.name||'').trim(),title=(customer.title||'').trim(),whatsapp=(customer.whatsapp||'').trim();
@@ -23,7 +23,7 @@ export async function sendRequest(body,onProcessing){
    const response=await fetch(API+'/public/quote-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:controller.signal});
    const data=await response.json();
    if(response.status===202){if(attempt===0){onProcessing();continue;}throw new Error('O processamento está demorando mais que o esperado. Tente novamente para consultar a mesma solicitação.');}
-   if(!response.ok||data.success!==true)throw new Error(data.error||'Não foi possível concluir a solicitação.');
+   if(!response.ok||data.success!==true)throw Object.assign(new Error(data.error||'Não foi possível concluir a solicitação.'),{status:response.status});
    if(!Number.isSafeInteger(data.revision)||!data.quoteNumber||typeof data.pdfUrl!=='string'||!/^https:\/\//i.test(data.pdfUrl))throw new Error('Resposta incompleta. Tente recuperar a solicitação.');
    return data;
   }catch(error){if(error.name==='AbortError'){if(attempt===0){onProcessing();continue;}throw new Error('Tempo de espera excedido. Tente novamente para recuperar a solicitação.');}throw error;}finally{clearTimeout(timer);}

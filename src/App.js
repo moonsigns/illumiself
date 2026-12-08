@@ -22,9 +22,10 @@ const readTheme = () => {
   catch { return "dark"; }
 };
 
-const isCatalogPath = (pathname) => /\/catalogo\/?$/.test(pathname);
+const readLocation = () => window.location.pathname + window.location.search;
+const isCatalogPath = (location) => new URL(location, window.location.origin).searchParams.get("page") === "catalogo";
 const getHomePath = (pathname) => {
-  const base = pathname.replace(/\/catalogo\/?$/, "/");
+  const base = pathname.split("?")[0].replace(/\/catalogo\/?$/, "/");
   return base.endsWith("/") ? base : `${base}/`;
 };
 
@@ -48,14 +49,14 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [themeChanging]);
 
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [pathname, setPathname] = useState(readLocation);
   const [catalogSelection, setCatalogSelection] = useState(null);
   const isCatalog = isCatalogPath(pathname);
   const homeHref = getHomePath(pathname);
-  const catalogHref = `${homeHref}catalogo`;
+  const catalogHref = `${homeHref}?page=catalogo`;
 
   useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname);
+    const onPopState = () => setPathname(readLocation());
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
@@ -63,9 +64,9 @@ function App() {
   const navigate = (event, href) => {
     if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     if (event) event.preventDefault();
-    if (window.location.pathname !== href || window.location.hash || window.location.search) {
+    if (readLocation() !== href || window.location.hash) {
       window.history.pushState(null, "", href);
-      setPathname(window.location.pathname);
+      setPathname(readLocation());
     }
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -263,7 +264,7 @@ function App() {
       {/* FOOTER */}
       <Footer openModal={setModalType} />
 
-      <CartDrawer store={cartStore} Photo={MaterialPhoto}/>
+      <CartDrawer store={cartStore} Photo={MaterialPhoto} isCatalog={isCatalog} onCatalog={()=>navigate(null, catalogHref)}/>
 
       {/* SCROLL TOP */}
       <div
