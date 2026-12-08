@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.b54a6683.css",
-    "main.js": "/static/js/main.a27dcf88.js",
+    "main.css": "/static/css/main.18976521.css",
+    "main.js": "/static/js/main.0f153608.js",
     "static/js/453.9798c66b.chunk.js": "/static/js/453.9798c66b.chunk.js",
     "static/media/outside_picture_no_logo.png": "/static/media/outside_picture_no_logo.b024f9f509cec5bb66d8.png",
     "static/media/LED_panels.png": "/static/media/LED_panels.9157a4cc7dd3586a3fad.png",
@@ -9,13 +9,21 @@
     "static/media/LOGO ILLUMISELF.png": "/static/media/LOGO ILLUMISELF.e8e6503a9640ec9bb276.png",
     "static/media/room_picture.avif": "/static/media/room_picture.a0889e7532f0c239052b.avif",
     "static/media/LOGO_ILLUMISELF.avif": "/static/media/LOGO_ILLUMISELF.ca097b6cc23dacc97c6b.avif",
+    "static/media/home-2.svg": "/static/media/home-2.6e1612e5356c5b4351ad47ba256ceafc.svg",
+    "static/media/home-0.svg": "/static/media/home-0.1c775d3b3f7a24b008dfb168823935b2.svg",
+    "static/media/home-6.svg": "/static/media/home-6.671df2d408e3705d3db72c168ea532d7.svg",
+    "static/media/home-1.svg": "/static/media/home-1.579638c4f44356f5b381e608ae7aa36c.svg",
+    "static/media/home-5.svg": "/static/media/home-5.3547dfb88ba431baa7c28fae9f09bf71.svg",
+    "static/media/home-4.svg": "/static/media/home-4.a767d234743fb7398b88d98915d97b52.svg",
+    "static/media/home-3.svg": "/static/media/home-3.19c85e923b88b071d7387b18dbd142ee.svg",
+    "static/media/home-7.svg": "/static/media/home-7.10c128f1c8d18663a9051421b9c4557a.svg",
     "index.html": "/index.html",
-    "main.b54a6683.css.map": "/static/css/main.b54a6683.css.map",
-    "main.a27dcf88.js.map": "/static/js/main.a27dcf88.js.map",
+    "main.18976521.css.map": "/static/css/main.18976521.css.map",
+    "main.0f153608.js.map": "/static/js/main.0f153608.js.map",
     "453.9798c66b.chunk.js.map": "/static/js/453.9798c66b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.b54a6683.css",
-    "static/js/main.a27dcf88.js"
+    "static/css/main.18976521.css",
+    "static/js/main.0f153608.js"
   ]
 }
