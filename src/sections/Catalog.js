@@ -66,7 +66,8 @@ export default function Catalog({ homeHref, onHome, selection, store }) {
         if (!response.ok) throw new Error("Catalog unavailable");
         const page = await response.json();
         if (controller.signal.aborted) return;
-        setItems(previous => pageAfter ? [...previous, ...page.items] : page.items);
+        const visibleItems = page.items.filter(item => !["frete", "pre\u00e7o", "entrega"].includes(String(item?.name ?? "").trim().toLowerCase()));
+        setItems(previous => pageAfter ? [...previous, ...visibleItems] : visibleItems);
         setCursor(page.nextCursor || null);
       } catch (err) { if (!controller.signal.aborted) setError(true); }
       finally { if (!controller.signal.aborted) setBusy(false); }
